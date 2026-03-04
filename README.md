@@ -1,6 +1,6 @@
 # Invoice PDF Generator
 
-A web app that generates Kendo-style invoices as PDF. Fill in the form, submit, and download a professionally formatted PDF.
+A web app that generate invoices as PDF. Fill in the form, submit, and download a professionally formatted PDF.
 
 ## Setup
 
