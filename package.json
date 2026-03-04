@@ -1,0 +1,15 @@
+{
+  "name": "invoice-pdf-generator",
+  "version": "1.0.0",
+  "description": "Web app to generate No0Studio-style invoices as PDF",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --watch",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "puppeteer": "^21.0.0",
+    "body-parser": "^1.20.0"
+  }
+}

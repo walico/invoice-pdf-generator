@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice {{invoiceNumber}}</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2) format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2) format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'JetBrains Mono', 'Helvetica Neue', Helvetica, Arial, monospace;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'JetBrains Mono', 'Helvetica Neue', Helvetica, Arial, monospace;
+      font-size: 11px;
+      color: #333;
+      line-height: 1.4;
+      max-width: 100%;
+      width: 200mm;
+      min-height: 267mm;
+      margin: 0 auto;
+      padding: 0 10mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page-wrapper {
+      min-height: 267mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .invoice-header {
+      flex-shrink: 0;
+    }
+    .invoice-footer {
+      flex-shrink: 0;
+      padding-bottom: 10mm;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 40px;
+    }
+    .header-logo {
+      width: 72px;
+      height: 72px;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-logo:has(img) {
+      background: #fff;
+      padding: 6px;
+    }
+    .header-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .header-logo-placeholder {
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .header-sender {
+      text-align: right;
+    }
+    .header-sender-name {
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000;
+      margin-bottom: 6px;
+    }
+    .header-sender-contact {
+      font-size: 11px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .header-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+    }
+    .header-recipient {
+      flex: 1;
+    }
+    .header-invoice {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .header-label {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000;
+      margin-bottom: 6px;
+    }
+    .header-value {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .invoice-logo {
+      max-height: 60px;
+      max-width: 60px;
+      object-fit: contain;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin: 16px 0;
+    }
+    .info-block {
+      display: flex;
+      justify-content: space-between;
+      gap: 60px;
+      margin-bottom: 8px;
+    }
+    .info-section {
+      flex: 1;
+    }
+    .info-label {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      color: #000;
+    }
+    .info-value {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .services-table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .services-table th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 16px 12px 0;
+      color: #000;
+      white-space: nowrap;
+    }
+    .services-table th:first-child {
+      padding-right: 24px;
+      white-space: normal;
+    }
+    .services-table th:nth-child(2),
+    .services-table th:nth-child(3),
+    .services-table th:nth-child(4),
+    .services-table th:nth-child(5) {
+      text-align: right;
+    }
+    .services-table td {
+      padding: 10px 16px 10px 0;
+      vertical-align: top;
+      color: #666;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .services-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .services-table th:first-child,
+    .services-table td:first-child {
+      padding-right: 24px;
+      width: 55%;
+    }
+    .services-table td:nth-child(2),
+    .services-table td:nth-child(3),
+    .services-table td:nth-child(4),
+    .services-table td:nth-child(5) {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .service-description {
+      font-size: 12px;
+      font-weight: 500;
+      color: #333;
+    }
+    .service-subdescription {
+      font-size: 9px;
+      color: #888;
+      margin-top: 4px;
+    }
+    .totals-section {
+      margin-top: 16px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+    }
+    .totals-label {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000;
+    }
+    .totals-value {
+      font-size: 12px;
+      color: #666;
+    }
+    .totals-row.total-row .totals-label {
+      font-size: 14px;
+    }
+    .totals-row.total-row .totals-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #000;
+    }
+    .footer {
+      /* padding: 16px 20px; */
+      border-radius: 4px;
+      page-break-inside: avoid;
+    }
+    .footer-thank-you {
+      font-size: 18px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #000;
+      margin-bottom: 10px;
+    }
+    .footer-divider-top {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 0 0 12px;
+    }
+    .footer-columns {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #f5f3ef;
+    }
+    .footer-column {
+      display: table-cell;
+      width: 50%;
+      padding: 0 8px;
+      vertical-align: top;
+    }
+    .footer-column:first-child { padding-left: 0; }
+    .footer-column:last-child { padding-right: 0; }
+    .footer-column-center {
+      text-align: center;
+    }
+    .footer-column-title {
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000;
+      margin-bottom: 6px;
+    }
+    .footer-column-content {
+      font-size: 10px;
+      color: #333;
+      line-height: 1.5;
+    }
+    .footer-signature-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
+    }
+    .footer-signature-img {
+      max-height: 48px;
+      max-width: 160px;
+      margin-bottom: 4px;
+    }
+    .footer-signature-name {
+      font-size: 12px;
+      color: #666;
+    }
+    .footer-divider {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin: 12px 0 8px;
+    }
+    .footer-copyright {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="invoice-header">
+    <div class="header-top">
+      <div class="header-logo">
+        {{logoHtml}}
+      </div>
+      <div class="header-sender">
+        <div class="header-sender-name">{{companyName}}</div>
+        <div class="header-sender-contact">{{senderContact}}</div>
+      </div>
+    </div>
+    </header>
+
+    <main class="invoice-main">
+    <div class="header-bottom">
+      <div class="header-recipient">
+        <div class="header-label">RECIPIENT</div>
+        <div class="header-value">{{clientDetails}}</div>
+      </div>
+      <div class="header-invoice">
+        <div class="header-label">INVOICE</div>
+        <div class="header-label" style="margin-top:12px">INVOICE NUMBER</div>
+        <div class="header-value">{{invoiceNumber}}</div>
+      </div>
+    </div>
+
+    <hr>
+    <table class="services-table">
+      <thead>
+        <tr>
+          {{tableHeaders}}
+        </tr>
+      </thead>
+      <tbody>
+        {{lineItems}}
+      </tbody>
+    </table>
+
+    <hr>
+
+    <div class="totals-section">
+      <div class="totals-row">
+        <span class="totals-label">SUBTOTAL</span>
+        <span class="totals-value">{{subtotal}}</span>
+      </div>
+      {{downPaymentHtml}}
+      <div class="totals-row total-row">
+        <span class="totals-label">TOTAL</span>
+        <span class="totals-value">{{total}}</span>
+      </div>
+    </div>
+
+    <hr>
+    </main>
+
+    <footer class="invoice-footer">
+    <div class="footer">
+      <div class="footer-thank-you">{{thankYouHeading}}</div>
+      <hr class="footer-divider-top">
+      <div class="footer-columns">
+        <div class="footer-column">
+          <div class="footer-column-title">PAYMENT INFORMATION</div>
+          <div class="footer-column-content">{{paymentInfoHtml}}</div>
+        </div>
+        <div class="footer-column">
+          <div class="footer-column-title">PAYMENT TERMS</div>
+          <div class="footer-column-content">{{termsHtml}}</div>
+        </div>
+      </div>
+      <div class="footer-signature-block">{{signatureBlock}}</div>
+      <hr class="footer-divider">
+      <div class="footer-copyright">
+        <span>{{copyrightText}}</span>
+        <span>{{companyEmail}}</span>
+      </div>
+    </div>
+    </footer>
+  </div>
+</body>
+</html>
